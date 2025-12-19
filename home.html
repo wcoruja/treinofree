@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Academia Fit</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* ESTILOS ESPECÍFICOS DO HOME */
+        .treino-automatico {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 204, 255, 0.15));
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .treino-automatico::before {
+            content: "⚡ TREINO AUTOMÁTICO";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .treino-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .treino-grupos {
+            font-size: 1.8em;
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .treino-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .meta-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .exercicios-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .exercicio-preview {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .exercicio-preview:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .preview-emoji {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .preview-nome {
+            color: white;
+            font-size: 0.9em;
+        }
+        
+        .regenerate-options {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .regenerate-title {
+            color: #00ff88;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .option-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .option-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .option-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00ff88;
+            transform: translateY(-3px);
+        }
+        
+        .option-emoji {
+            font-size: 2em;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .daily-tip {
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .tip-title {
+            color: #ffc107;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .refresh-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: rgba(0, 255, 136, 0.2);
+            transform: rotate(180deg);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn-full {
+            flex: 2;
+        }
+        
+        .btn-compact {
+            flex: 1;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #a0a0c0;
+        }
+        
+        .empty-state h3 {
+            color: #ffaa00;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="user-info">
+                <div class="avatar" id="userAvatar">💪</div>
+                <div>
+                    <h1 id="nomeUsuario">Carregando...</h1>
+                    <p class="data-info" id="dataAtual"></p>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="sair()">
+                Sair
+            </button>
+        </header>
+
+        <main class="main-content">
+            <!-- TREINO AUTOMÁTICO ATUAL -->
+            <div class="treino-automatico">
+                <button class="refresh-btn" onclick="atualizarPagina()">
+                    🔄
+                </button>
+                
+                <h2 style="color: #00ff88; margin-bottom: 15px;">
+                    💪 SEU TREINO DE HOJE
+                </h2>
+                
+                <div class="treino-info">
+                    <div class="treino-grupos" id="treinoGrupos">
+                        Carregando...
+                    </div>
+                    <div class="treino-meta">
+                        <div class="meta-badge" id="treinoNivel">-</div>
+                        <div class="meta-badge" id="treinoDuracao">-</div>
+                        <div class="meta-badge" id="treinoData">-</div>
+                    </div>
+                </div>
+                
+                <div class="exercicios-preview" id="exerciciosPreview">
+                    <!-- Exercícios serão carregados aqui -->
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn-primary btn-full" onclick="verTreinoCompleto()">
+                        📋 VER TREINO COMPLETO
+                    </button>
+                    <button class="btn-secondary btn-compact" onclick="iniciarCronometro()">
+                        ⏱️ INICIAR
+                    </button>
+                </div>
+            </div>
+            
+            <!-- AÇÕES RÁPIDAS -->
+            <div class="features-grid">
+                <div class="feature-card" onclick="verTreinoCompleto()">
+                    <div class="feature-icon">📋</div>
+                    <h3>Ver Treino</h3>
+                    <p>Detalhes completos</p>
+                </div>
+                
+                <div class="feature-card" onclick="abrirVideos()">
+                    <div class="feature-icon">🎬</div>
+                    <h3>Tutoriais</h3>
+                    <p>Vídeos dos exercícios</p>
+                </div>
+                
+                <div class="feature-card" onclick="regenerarTreino()">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Novo Treino</h3>
+                    <p>Gerar diferente</p>
+                </div>
+                
+                <div class="feature-card" onclick="abrirBiblioteca()">
+                    <div class="feature-icon">📚</div>
+                    <h3>Biblioteca</h3>
+                    <p>Todos exercícios</p>
+                </div>
+            </div>
+            
+            <!-- OPÇÕES PARA REGENERAR -->
+            <div class="regenerate-options">
+                <h3 class="regenerate-title">🔀 QUER UM TREINO DIFERENTE?</h3>
+                <p style="color: #a0a0c0; margin-bottom: 20px;">
+                    Seu treino atual foi gerado automaticamente. Você pode gerar um novo quando quiser:
+                </p>
+                
+                <div class="option-buttons">
+                    <div class="option-btn" onclick="gerarTreinoAleatorio()">
+                        <span class="option-emoji">🎲</span>
+                        <strong>Aleatório</strong>
+                        <p style="font-size: 0.9em; color: #a0a0c0; margin-top: 5px;">
+                            Surpreenda-me com um novo
+                        </p>
+                    </div>
+                    
+                    <div class="option-btn" onclick="gerarTreinoAvancado()">
+                        <span class="option-emoji">🔥</span>
+                        <strong>Avançado</strong>
+                        <p style="font-size: 0.9em; color: #a0a0c0; margin-top: 5px;">
+                            Treino mais intenso
+                        </p>
+                    </div>
+                    
+                    <div class="option-btn" onclick="manterTreino()">
+                        <span class="option-emoji">👍</span>
+                        <strong>Manter Este</strong>
+                        <p style="font-size: 0.9em; color: #a0a0c0; margin-top: 5px;">
+                            Continuar assim
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DICA DO DIA -->
+            <div class="daily-tip">
+                <div class="tip-title">
+                    <span>💡 DICA DO DIA</span>
+                    <button onclick="proximaDica()" style="background: none; border: none; color: #ffc107; cursor: pointer; font-size: 0.8em;">
+                        (próxima)
+                    </button>
+                </div>
+                <p id="dicaDia" style="color: white;">
+                    Mantenha a hidratação durante o treino. Beba água antes, durante e depois dos exercícios.
+                </p>
+            </div>
+            
+            <!-- ESTATÍSTICAS -->
+            <div class="stats-card">
+                <h2>📊 SEU PROGRESSO</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-number" id="diasConsecutivos">0</span>
+                        <span class="stat-label">Dias Ativo</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalTreinos">0</span>
+                        <span class="stat-label">Treinos Feitos</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalExercicios">0</span>
+                        <span class="stat-label">Exercícios</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <nav class="bottom-nav">
+            <button class="nav-btn active">
+                🏠
+                <span>Início</span>
+            </button>
+            <button class="nav-btn" onclick="verTreinoCompleto()">
+                💪
+                <span>Treino</span>
+            </button>
+            <button class="nav-btn" onclick="abrirVideos()">
+                🎬
+                <span>Vídeos</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // ==================== CONFIGURAÇÕES ====================
+        const CONFIG = {
+            TREINO_VALIDADE_DIAS: 7,
+            AUTO_GERAR_TREINO: true
+        };
+        
+        // ==================== BANCO DE DADOS ====================
+        const DICAS = [
+            "Respire corretamente: expire no esforço, inspire no retorno.",
+            "Mantenha a postura durante todos os exercícios.",
+            "Não pule o aquecimento antes de começar.",
+            "Descanse o tempo indicado entre as séries.",
+            "Hidrate-se antes, durante e depois do treino.",
+            "Varie os exercícios para evitar adaptação.",
+            "Aumente a carga progressivamente.",
+            "Alongue-se após o treino.",
+            "Escute seu corpo - não treine com dor.",
+            "Mantenha a consistência, resultados levam tempo."
+        ];
+        
+        const BANCO_EXERCICIOS = {
+            "Peito": [
+                { nome: "Supino Reto", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "🏋️", video: "VfBpOuqqwO0" },
+                { nome: "Flexão de Braço", series: "3", repeticoes: "15-20", descanso: "45s", emoji: "👊", video: "0pkjOk0EiAk" },
+                { nome: "Crucifixo", series: "3", repeticoes: "12-15", descanso: "45s", emoji: "✝️", video: "ytGaGIn3SjE" }
+            ],
+            "Costas": [
+                { nome: "Remada Curvada", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "🚣", video: "pYcpYhKHku4" },
+                { nome: "Puxada Alta", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "👇", video: "1o8qCGoXhRo" },
+                { nome: "Barra Fixa", series: "3", repeticoes: "6-10", descanso: "90s", emoji: "⬆️", video: "QAODAFT01Qo" }
+            ],
+            "Pernas": [
+                { nome: "Agachamento Livre", series: "3", repeticoes: "10-12", descanso: "90s", emoji: "🦵", video: "bEv6CCg2BC8" },
+                { nome: "Leg Press", series: "3", repeticoes: "12-15", descanso: "60s", emoji: "🏋️‍♂️", video: "IZDj6rqexRs" },
+                { nome: "Cadeira Extensora", series: "3", repeticoes: "12-15", descanso: "45s", emoji: "🪑", video: "-a2_iBwOMoc" }
+            ],
+            "Braços": [
+                { nome: "Rosca Direta", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "💪", video: "vnCRAVDqGz4" },
+                { nome: "Tríceps Corda", series: "3", repeticoes: "12-15", descanso: "45s", emoji: "🪢", video: "giyqkM6Zrw0" },
+                { nome: "Rosca Martelo", series: "3", repeticoes: "10-12", descanso: "45s", emoji: "🔨", video: "FV5kkao9Y7I" }
+            ],
+            "Ombros": [
+                { nome: "Desenvolvimento Militar", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "🎖️", video: "l3ZkJOgJgJ8" },
+                { nome: "Elevação Lateral", series: "3", repeticoes: "12-15", descanso: "45s", emoji: "↔️", video: "WJmZk2lG1zA" },
+                { nome: "Remada Alta", series: "3", repeticoes: "10-12", descanso: "45s", emoji: "⬆️", video: "3R14MnZbcpA" }
+            ],
+            "Abdomen": [
+                { nome: "Abdominal Crunch", series: "3", repeticoes: "15-20", descanso: "30s", emoji: "🎯", video: "Xyd_fa5zoEU" },
+                { nome: "Prancha Abdominal", series: "3", repeticoes: "30-60s", descanso: "30s", emoji: "🛡️", video: "BQu26ABuVS0" },
+                { nome: "Elevação de Pernas", series: "3", repeticoes: "12-15", descanso: "30s", emoji: "🦵", video: "JM3y_gqW8Ug" }
+            ]
+        };
+        
+        const EMOJIS_GRUPOS = {
+            "Peito": "🏋️",
+            "Costas": "💪", 
+            "Pernas": "🦵",
+            "Braços": "💪",
+            "Ombros": "👤",
+            "Abdomen": "🎯"
+        };
+        
+        // ==================== FUNÇÕES DE INICIALIZAÇÃO ====================
+        function inicializarApp() {
+            console.log("Inicializando app...");
+            
+            // 1. VERIFICAR SE USUÁRIO EXISTE
+            const nomeUsuario = localStorage.getItem('usuarioNome');
+            if (!nomeUsuario) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // 2. VERIFICAR SE TEM TREINO
+            let treino = localStorage.getItem('treinoAtual');
+            if (!treino || treino === 'null' || treino === 'undefined') {
+                console.log("Nenhum treino encontrado, gerando automático...");
+                treino = gerarTreinoAutomatico();
+                localStorage.setItem('treinoAtual', JSON.stringify(treino));
+            }
+            
+            // 3. INICIALIZAR DICA DO DIA
+            if (!localStorage.getItem('dicaIndex')) {
+                localStorage.setItem('dicaIndex', Math.floor(Math.random() * DICAS.length));
+            }
+            
+            // 4. INICIALIZAR ESTATÍSTICAS
+            if (!localStorage.getItem('treinosFeitos')) {
+                localStorage.setItem('treinosFeitos', '0');
+            }
+            if (!localStorage.getItem('exerciciosFeitos')) {
+                localStorage.setItem('exerciciosFeitos', '0');
+            }
+            if (!localStorage.getItem('primeiroAcesso')) {
+                localStorage.setItem('primeiroAcesso', new Date().toISOString());
+            }
+            
+            // 5. ATUALIZAR INTERFACE
+            atualizarInterface();
+        }
+        
+        // ==================== FUNÇÕES DE TREINO ====================
+        function gerarTreinoAutomatico() {
+            console.log("Gerando treino automático...");
+            
+            const grupos = Object.keys(BANCO_EXERCICIOS);
+            
+            // ESCOLHER GRUPOS DIFERENTES
+            const grupo1 = grupos[Math.floor(Math.random() * grupos.length)];
+            let grupo2;
+            do {
+                grupo2 = grupos[Math.floor(Math.random() * grupos.length)];
+            } while (grupo2 === grupo1);
+            
+            // DEFINIR NÍVEL (70% Iniciante, 25% Intermediário, 5% Avançado)
+            const random = Math.random();
+            let nivel;
+            if (random < 0.7) nivel = "Iniciante";
+            else if (random < 0.95) nivel = "Intermediário";
+            else nivel = "Avançado";
+            
+            // GERAR EXERCÍCIOS
+            const exercicios = [
+                ...selecionarExercicios(grupo1, 2),
+                ...selecionarExercicios(grupo2, 2)
+            ];
+            
+            // AJUSTAR PARA NÍVEL
+            exercicios.forEach(ex => {
+                if (nivel === "Iniciante") {
+                    ex.series = "3";
+                } else if (nivel === "Intermediário") {
+                    ex.series = "4";
+                } else if (nivel === "Avançado") {
+                    ex.series = "4";
+                    // Reduzir descanso para avançados
+                    if (ex.descanso.includes("60")) ex.descanso = "45s";
+                    if (ex.descanso.includes("90")) ex.descanso = "60s";
+                }
+            });
+            
+            // CRIAR OBJETO DO TREINO
+            const treino = {
+                id: Date.now(),
+                data: new Date().toLocaleDateString('pt-BR'),
+                hora: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
+                grupoMuscular1: grupo1,
+                grupoMuscular2: grupo2,
+                nivel: nivel,
+                duracao: calcularDuracaoTreino(nivel),
+                emoji1: EMOJIS_GRUPOS[grupo1],
+                emoji2: EMOJIS_GRUPOS[grupo2],
+                autoGerado: true,
+                dataGeracao: new Date().toISOString(),
+                exercicios: exercicios
+            };
+            
+            console.log("Treino gerado:", treino);
+            return treino;
+        }
+        
+        function selecionarExercicios(grupo, quantidade) {
+            const disponiveis = BANCO_EXERCICIOS[grupo] || [];
+            if (disponiveis.length === 0) return [];
+            
+            // Embaralhar array
+            const embaralhados = [...disponiveis];
+            for (let i = embaralhados.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [embaralhados[i], embaralhados[j]] = [embaralhados[j], embaralhados[i]];
+            }
+            
+            // Pegar os primeiros N
+            return embaralhados.slice(0, quantidade).map(ex => ({...ex})); // Clonar
+        }
+        
+        function calcularDuracaoTreino(nivel) {
+            switch(nivel) {
+                case "Iniciante": return "45-60 minutos";
+                case "Intermediário": return "60-75 minutos";
+                case "Avançado": return "75-90 minutos";
+                default: return "60 minutos";
+            }
+        }
+        
+        // ==================== FUNÇÕES DE INTERFACE ====================
+        function atualizarInterface() {
+            console.log("Atualizando interface...");
+            
+            // 1. INFORMAÇÕES DO USUÁRIO
+            const nome = localStorage.getItem('usuarioNome') || 'Atleta';
+            document.getElementById('nomeUsuario').textContent = nome;
+            document.getElementById('dataAtual').textContent = new Date().toLocaleDateString('pt-BR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            
+            // 2. CARREGAR TREINO
+            const treinoStr = localStorage.getItem('treinoAtual');
+            if (!treinoStr || treinoStr === 'null' || treinoStr === 'undefined') {
+                mostrarEstadoVazio();
+                return;
+            }
+            
+            let treino;
+            try {
+                treino = JSON.parse(treinoStr);
+            } catch (e) {
+                console.error("Erro ao parsear treino:", e);
+                mostrarEstadoVazio();
+                return;
+            }
+            
+            if (!treino || !treino.grupoMuscular1) {
+                mostrarEstadoVazio();
+                return;
+            }
+            
+            // 3. PREENCHER INFORMAÇÕES DO TREINO
+            document.getElementById('treinoGrupos').innerHTML = 
+                `${treino.emoji1 || '💪'} ${treino.grupoMuscular1} & ${treino.emoji2 || '💪'} ${treino.grupoMuscular2}`;
+            
+            document.getElementById('treinoNivel').textContent = treino.nivel || "Iniciante";
+            document.getElementById('treinoDuracao').textContent = treino.duracao || "45-60 min";
+            document.getElementById('treinoData').textContent = treino.data || "Hoje";
+            
+            // 4. PREENCHER PREVIEW DOS EXERCÍCIOS
+            const previewContainer = document.getElementById('exerciciosPreview');
+            previewContainer.innerHTML = '';
+            
+            if (treino.exercicios && treino.exercicios.length > 0) {
+                treino.exercicios.slice(0, 4).forEach((exercicio, index) => {
+                    previewContainer.innerHTML += `
+                        <div class="exercicio-preview">
+                            <div class="preview-emoji">${exercicio.emoji || '🏋️'}</div>
+                            <div class="preview-nome">${exercicio.nome}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                previewContainer.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: #a0a0c0;">
+                        Nenhum exercício encontrado no treino
+                    </div>
+                `;
+            }
+            
+            // 5. ATUALIZAR DICA DO DIA
+            let dicaIndex = parseInt(localStorage.getItem('dicaIndex') || '0');
+            document.getElementById('dicaDia').textContent = DICAS[dicaIndex % DICAS.length];
+            
+            // 6. ATUALIZAR ESTATÍSTICAS
+            atualizarEstatisticas();
+            
+            console.log("Interface atualizada com sucesso!");
+        }
+        
+        function mostrarEstadoVazio() {
+            document.getElementById('treinoGrupos').textContent = "Nenhum treino";
+            document.getElementById('exerciciosPreview').innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                    <h3 style="color: #ffaa00;">📭 NENHUM TREINO ENCONTRADO</h3>
+                    <p style="color: #a0a0c0; margin: 15px 0;">
+                        Clique no botão abaixo para gerar seu primeiro treino
+                    </p>
+                    <button class="btn-primary" onclick="gerarTreinoAleatorio()" style="margin-top: 15px;">
+                        🎲 GERAR MEU PRIMEIRO TREINO
+                    </button>
+                </div>
+            `;
+        }
+        
+        function atualizarEstatisticas() {
+            // DIAS CONSECUTIVOS
+            const primeiroAcesso = localStorage.getItem('primeiroAcesso');
+            if (primeiroAcesso) {
+                try {
+                    const primeiroDia = new Date(primeiroAcesso);
+                    const hoje = new Date();
+                    const diferenca = Math.floor((hoje - primeiroDia) / (1000 * 60 * 60 * 24));
+                    document.getElementById('diasConsecutivos').textContent = Math.max(1, diferenca + 1);
+                } catch (e) {
+                    document.getElementById('diasConsecutivos').textContent = "1";
+                }
+            } else {
+                document.getElementById('diasConsecutivos').textContent = "1";
+            }
+            
+            // TOTAL DE TREINOS
+            const treinosFeitos = parseInt(localStorage.getItem('treinosFeitos') || '0');
+            document.getElementById('totalTreinos').textContent = treinosFeitos;
+            
+            // TOTAL DE EXERCÍCIOS
+            const exerciciosFeitos = parseInt(localStorage.getItem('exerciciosFeitos') || '0');
+            document.getElementById('totalExercicios').textContent = exerciciosFeitos;
+        }
+        
+        // ==================== FUNÇÕES DE INTERAÇÃO ====================
+        function verTreinoCompleto() {
+            window.location.href = 'treino-gerado.html';
+        }
+        
+        function abrirVideos() {
+            window.location.href = 'videos.html';
+        }
+        
+        function abrirBiblioteca() {
+            window.location.href = 'exercicios.html';
+        }
+        
+        function regenerarTreino() {
+            if (confirm("Deseja gerar um novo treino automático? O treino atual será substituído.")) {
+                const novoTreino = gerarTreinoAutomatico();
+                localStorage.setItem('treinoAtual', JSON.stringify(novoTreino));
+                
+                // ATUALIZAR ESTATÍSTICAS
+                let treinosFeitos = parseInt(localStorage.getItem('treinosFeitos') || '0');
+                localStorage.setItem('treinosFeitos', treinosFeitos + 1);
+                
+                // ROTACIONAR DICA
+                let dicaIndex = parseInt(localStorage.getItem('dicaIndex') || '0');
+                localStorage.setItem('dicaIndex', dicaIndex + 1);
+                
+                // ATUALIZAR INTERFACE
+                atualizarInterface();
+                
+                alert("✅ Novo treino gerado com sucesso!");
+            }
+        }
+        
+        function gerarTreinoAleatorio() {
+            regenerarTreino();
+        }
+        
+        function gerarTreinoAvancado() {
+            if (confirm("Gerar um treino mais avançado e intenso?")) {
+                // Gerar treino com nível avançado
+                const grupos = Object.keys(BANCO_EXERCICIOS);
+                const grupo1 = grupos[Math.floor(Math.random() * grupos.length)];
+                let grupo2;
+                do {
+                    grupo2 = grupos[Math.floor(Math.random() * grupos.length)];
+                } while (grupo2 === grupo1);
+                
+                // FORÇAR NÍVEL AVANÇADO
+                const nivel = "Avançado";
+                const exercicios = [
+                    ...selecionarExercicios(grupo1, 3), // 3 exercícios por grupo
+                    ...selecionarExercicios(grupo2, 3)
+                ];
+                
+                // CONFIGURAÇÕES AVANÇADAS
+                exercicios.forEach(ex => {
+                    ex.series = "4";
+                    if (ex.descanso.includes("60")) ex.descanso = "45s";
+                    if (ex.descanso.includes("90")) ex.descanso = "60s";
+                    if (ex.descanso.includes("30")) ex.descanso = "20s";
+                });
+                
+                const treinoAvancado = {
+                    id: Date.now(),
+                    data: new Date().toLocaleDateString('pt-BR'),
+                    hora: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
+                    grupoMuscular1: grupo1,
+                    grupoMuscular2: grupo2,
+                    nivel: nivel,
+                    duracao: "90-120 minutos",
+                    emoji1: EMOJIS_GRUPOS[grupo1],
+                    emoji2: EMOJIS_GRUPOS[grupo2],
+                    autoGerado: true,
+                    avancado: true,
+                    dataGeracao: new Date().toISOString(),
+                    exercicios: exercicios
+                };
+                
+                localStorage.setItem('treinoAtual', JSON.stringify(treinoAvancado));
+                
+                // Atualizar estatísticas
+                let treinosFeitos = parseInt(localStorage.getItem('treinosFeitos') || '0');
+                localStorage.setItem('treinosFeitos', treinosFeitos + 1);
+                
+                atualizarInterface();
+                alert("🔥 Treino avançado gerado! Prepare-se para o desafio!");
+            }
+        }
+        
+        function manterTreino() {
+            alert("Ótimo! Continue com este treino. 💪");
+        }
+        
+        function proximaDica() {
+            let dicaIndex = parseInt(localStorage.getItem('dicaIndex') || '0');
+            dicaIndex = (dicaIndex + 1) % DICAS.length;
+            localStorage.setItem('dicaIndex', dicaIndex);
+            document.getElementById('dicaDia').textContent = DICAS[dicaIndex];
+        }
+        
+        function atualizarPagina() {
+            location.reload();
+        }
+        
+        function iniciarCronometro() {
+            // Salvar hora de início
+            localStorage.setItem('treinoIniciado', new Date().toISOString());
+            verTreinoCompleto();
+        }
+        
+        function sair() {
+            if (confirm("Deseja realmente sair?")) {
+                // Não limpar dados, só redirecionar
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // ==================== INICIALIZAÇÃO ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM carregado, iniciando app...");
+            inicializarApp();
+            
+            // Configurar avatar com a primeira letra do nome
+            const nome = localStorage.getItem('usuarioNome') || 'A';
+            const avatar = document.getElementById('userAvatar');
+            if (avatar && nome.length > 0) {
+                avatar.textContent = nome.charAt(0).toUpperCase();
+            }
+        });
+        
+        // ==================== FUNÇÕES GLOBAIS ====================
+        window.verTreinoCompleto = verTreinoCompleto;
+        window.regenerarTreino = regenerarTreino;
+        window.gerarTreinoAleatorio = gerarTreinoAleatorio;
+        window.gerarTreinoAvancado = gerarTreinoAvancado;
+        window.manterTreino = manterTreino;
+        window.atualizarPagina = atualizarPagina;
+        window.iniciarCronometro = iniciarCronometro;
+        window.sair = sair;
+        window.proximaDica = proximaDica;
+        window.abrirVideos = abrirVideos;
+        window.abrirBiblioteca = abrirBiblioteca;
+    </script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academia Fit - Início</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            color: #00ff88;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+        
+        .logo {
+            font-size: 3em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.1em;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        button {
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .subtitle {
+            color: #a0a0c0;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .features {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #a0a0c0;
+        }
+        
+        .feature-icon {
+            margin-right: 15px;
+            color: #00ff88;
+        }
+        
+        .auto-note {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 15px;
+            color: #00ff88;
+            font-size: 0.9em;
+        }
+        
+        .error {
+            color: #ff5555;
+            margin-top: 10px;
+            font-size: 0.9em;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">💪</div>
+        <h1>ACADEMIA FIT</h1>
+        <p class="subtitle">
+            Treinos personalizados • Vídeos demonstrativos<br>
+            Sem login necessário • Progresso automático
+        </p>
+        
+        <input type="text" 
+               id="nomeUsuario" 
+               placeholder="Digite seu nome para começar" 
+               autocomplete="off"
+               autofocus>
+        
+        <div class="error" id="errorMessage">
+            Por favor, digite seu nome!
+        </div>
+        
+        <button onclick="entrar()">🚀 INICIAR TREINO</button>
+        
+        <div class="auto-note">
+            ⚡ Um treino será gerado automaticamente para você
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <span class="feature-icon">✅</span>
+                <span>Treino automático personalizado</span>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">✅</span>
+                <span>Vídeos curtos do YouTube</span>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">✅</span>
+                <span>Progresso salvo automaticamente</span>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">✅</span>
+                <span>Mude o treino quando quiser</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // FUNÇÃO PRINCIPAL DE ENTRADA
+        function entrar() {
+            const nomeInput = document.getElementById('nomeUsuario');
+            const nome = nomeInput.value.trim();
+            const errorElement = document.getElementById('errorMessage');
+            
+            // VALIDAÇÃO
+            if (nome === '') {
+                errorElement.style.display = 'block';
+                nomeInput.focus();
+                nomeInput.style.border = '2px solid #ff5555';
+                return;
+            }
+            
+            // REMOVER ERRO SE HOUVER
+            errorElement.style.display = 'none';
+            nomeInput.style.border = 'none';
+            
+            console.log("Salvando nome do usuário:", nome);
+            
+            // SALVAR NO LOCALSTORAGE
+            localStorage.setItem('usuarioNome', nome);
+            localStorage.setItem('primeiroAcesso', new Date().toISOString());
+            
+            // VERIFICAR SE JÁ TEM TREINO
+            let treinoAtual = localStorage.getItem('treinoAtual');
+            
+            if (!treinoAtual || treinoAtual === 'null' || treinoAtual === 'undefined') {
+                console.log("Nenhum treino encontrado, gerando automático...");
+                gerarTreinoAutomatico();
+            } else {
+                console.log("Treino já existe:", treinoAtual);
+            }
+            
+            // REDIRECIONAR PARA HOME
+            console.log("Redirecionando para home.html...");
+            window.location.href = 'home.html';
+        }
+        
+        // FUNÇÃO PARA GERAR TREINO AUTOMÁTICO
+        function gerarTreinoAutomatico() {
+            console.log("Gerando treino automático...");
+            
+            // Grupos musculares disponíveis
+            const grupos = ["Peito", "Costas", "Pernas", "Braços", "Ombros", "Abdomen"];
+            
+            // Escolher dois grupos diferentes
+            const grupo1 = grupos[Math.floor(Math.random() * grupos.length)];
+            let grupo2;
+            do {
+                grupo2 = grupos[Math.floor(Math.random() * grupos.length)];
+            } while (grupo2 === grupo1);
+            
+            // Definir nível (70% chance de ser Iniciante)
+            const random = Math.random();
+            let nivel;
+            if (random < 0.7) nivel = "Iniciante";
+            else if (random < 0.95) nivel = "Intermediário";
+            else nivel = "Avançado";
+            
+            // Emojis para cada grupo
+            const emojis = {
+                "Peito": "🏋️",
+                "Costas": "💪",
+                "Pernas": "🦵",
+                "Braços": "💪",
+                "Ombros": "👤",
+                "Abdomen": "🎯"
+            };
+            
+            // Exercícios básicos
+            const exerciciosBase = {
+                "Peito": [
+                    { nome: "Supino Reto", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "🏋️" },
+                    { nome: "Flexão de Braço", series: "3", repeticoes: "15-20", descanso: "45s", emoji: "👊" }
+                ],
+                "Costas": [
+                    { nome: "Remada Curvada", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "🚣" },
+                    { nome: "Puxada Alta", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "👇" }
+                ],
+                "Pernas": [
+                    { nome: "Agachamento Livre", series: "3", repeticoes: "10-12", descanso: "90s", emoji: "🦵" },
+                    { nome: "Leg Press", series: "3", repeticoes: "12-15", descanso: "60s", emoji: "🏋️‍♂️" }
+                ],
+                "Braços": [
+                    { nome: "Rosca Direta", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "💪" },
+                    { nome: "Tríceps Corda", series: "3", repeticoes: "12-15", descanso: "45s", emoji: "🪢" }
+                ],
+                "Ombros": [
+                    { nome: "Desenvolvimento Militar", series: "3", repeticoes: "10-12", descanso: "60s", emoji: "🎖️" },
+                    { nome: "Elevação Lateral", series: "3", repeticoes: "12-15", descanso: "45s", emoji: "↔️" }
+                ],
+                "Abdomen": [
+                    { nome: "Abdominal Crunch", series: "3", repeticoes: "15-20", descanso: "30s", emoji: "🎯" },
+                    { nome: "Prancha Abdominal", series: "3", repeticoes: "30-60s", descanso: "30s", emoji: "🛡️" }
+                ]
+            };
+            
+            // Combinar exercícios dos dois grupos
+            const exercicios = [
+                ...(exerciciosBase[grupo1] || []),
+                ...(exerciciosBase[grupo2] || [])
+            ];
+            
+            // Ajustar para nível
+            if (nivel === "Avançado") {
+                exercicios.forEach(ex => {
+                    ex.series = "4";
+                });
+            }
+            
+            // Calcular duração
+            let duracao = "45-60 minutos";
+            if (nivel === "Intermediário") duracao = "60-75 minutos";
+            if (nivel === "Avançado") duracao = "75-90 minutos";
+            
+            // Criar objeto do treino
+            const treino = {
+                id: Date.now(),
+                data: new Date().toLocaleDateString('pt-BR'),
+                hora: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
+                grupoMuscular1: grupo1,
+                grupoMuscular2: grupo2,
+                nivel: nivel,
+                duracao: duracao,
+                emoji1: emojis[grupo1],
+                emoji2: emojis[grupo2],
+                autoGerado: true,
+                dataGeracao: new Date().toISOString(),
+                exercicios: exercicios
+            };
+            
+            console.log("Treino gerado:", treino);
+            
+            // SALVAR NO LOCALSTORAGE
+            localStorage.setItem('treinoAtual', JSON.stringify(treino));
+            localStorage.setItem('treinosGerados', '1');
+            
+            return treino;
+        }
+        
+        // ENTER PARA ENVIAR
+        document.getElementById('nomeUsuario').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                entrar();
+            }
+        });
+        
+        // FOCUS NO INPUT AO CARREGAR
+        document.addEventListener('DOMContentLoaded', function() {
+            const nomeInput = document.getElementById('nomeUsuario');
+            nomeInput.focus();
+            
+            // PREENCHER NOME SALVO SE EXISTIR
+            const nomeSalvo = localStorage.getItem('usuarioNome');
+            if (nomeSalvo) {
+                nomeInput.value = nomeSalvo;
+            }
+            
+            // TESTE: Verificar localStorage
+            console.log("Teste localStorage - usuarioNome:", localStorage.getItem('usuarioNome'));
+            console.log("Teste localStorage - treinoAtual:", localStorage.getItem('treinoAtual'));
+            
+            // Adicionar efeito de digitação
+            nomeInput.addEventListener('input', function() {
+                document.getElementById('errorMessage').style.display = 'none';
+                this.style.border = 'none';
+            });
+        });
+        
+        // TESTE RÁPIDO (remover depois)
+        function testeRapido() {
+            document.getElementById('nomeUsuario').value = "Teste";
+            entrar();
+        }
+        
+        // Para testes, você pode chamar testeRapido() no console
+        window.testeRapido = testeRapido;
+    </script>
+</body>
+</html>

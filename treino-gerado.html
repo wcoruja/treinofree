@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treino Detalhado - Academia Fit</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .treino-detalhado {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .treino-header {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 204, 255, 0.1));
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            position: relative;
+        }
+        
+        .treino-title {
+            color: #00ff88;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .treino-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        .treino-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .info-label {
+            color: #a0a0c0;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #00ff88;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .exercicios-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .exercicio-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #00ff88;
+        }
+        
+        .exercicio-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .exercicio-nome {
+            font-size: 1.3em;
+            color: #00ff88;
+        }
+        
+        .exercicio-emoji {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+        
+        .exercicio-detalhes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .detalhe-item {
+            background: rgba(0, 255, 136, 0.05);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .detalhe-label {
+            color: #a0a0c0;
+            font-size: 0.9em;
+        }
+        
+        .detalhe-value {
+            color: white;
+            font-weight: bold;
+        }
+        
+        .btn-video {
+            background: linear-gradient(45deg, #ff0000, #ff3333);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .btn-video:hover {
+            transform: translateY(-3px);
+        }
+        
+        .actions-bar {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .cronometro-container {
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+        
+        .cronometro-display {
+            font-size: 3em;
+            color: #00ff88;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        
+        .cronometro-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="user-info">
+                <div class="avatar" id="userAvatar">💪</div>
+                <div>
+                    <h1>Treino Detalhado</h1>
+                    <p class="data-info" id="dataAtual"></p>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="voltarHome()">
+                ← Voltar
+            </button>
+        </header>
+
+        <main class="treino-detalhado">
+            <!-- CABEÇALHO DO TREINO -->
+            <div class="treino-header">
+                <span class="treino-badge" id="treinoBadge">⚡ AUTO</span>
+                <h2 class="treino-title" id="treinoTitulo">SEU TREINO PERSONALIZADO</h2>
+                <p style="color: #a0a0c0;">Treino gerado automaticamente para melhor resultados</p>
+                
+                <div class="treino-info-grid">
+                    <div class="info-card">
+                        <div class="info-label">GRUPOS MUSCULARES</div>
+                        <div class="info-value" id="infoGrupos">-</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">NÍVEL</div>
+                        <div class="info-value" id="infoNivel">-</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">DURAÇÃO</div>
+                        <div class="info-value" id="infoDuracao">-</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-label">DATA</div>
+                        <div class="info-value" id="infoData">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LISTA DE EXERCÍCIOS -->
+            <div class="exercicios-container">
+                <h2 style="color: #00ff88; margin-bottom: 25px; font-size: 1.5em;">
+                    📋 EXERCÍCIOS DO TREINO
+                </h2>
+                
+                <div id="listaExercicios">
+                    <!-- Exercícios serão carregados aqui -->
+                </div>
+                
+                <div id="semExercicios" class="empty-state" style="display: none;">
+                    <h3>📭 NENHUM EXERCÍCIO ENCONTRADO</h3>
+                    <p>Volte à página inicial para gerar um novo treino</p>
+                    <button class="btn-primary" onclick="voltarHome()" style="margin-top: 15px;">
+                        🏠 VOLTAR AO INÍCIO
+                    </button>
+                </div>
+            </div>
+
+            <!-- AÇÕES -->
+            <div class="actions-bar">
+                <button class="btn-primary btn-action" onclick="iniciarCronometro()">
+                    ⏱️ INICIAR CRONÔMETRO
+                </button>
+                <button class="btn-secondary btn-action" onclick="gerarNovoTreino()">
+                    🔄 GERAR NOVO TREINO
+                </button>
+                <button class="btn-secondary btn-action" onclick="imprimirTreino()">
+                    🖨️ IMPRIMIR TREINO
+                </button>
+                <button class="btn-secondary btn-action" onclick="marcarConcluido()">
+                    ✅ MARCAR COMO FEITO
+                </button>
+            </div>
+            
+            <!-- CRONÔMETRO -->
+            <div class="cronometro-container" id="cronometroContainer">
+                <h3 style="color: #00ff88;">⏱️ CRONÔMETRO DO TREINO</h3>
+                <div class="cronometro-display" id="cronometroDisplay">00:00</div>
+                <div class="cronometro-buttons">
+                    <button class="btn-secondary" onclick="pausarCronometro()">⏸️ Pausar</button>
+                    <button class="btn-secondary" onclick="continuarCronometro()">▶️ Continuar</button>
+                    <button class="btn-secondary" onclick="pararCronometro()">⏹️ Parar</button>
+                </div>
+            </div>
+        </main>
+        
+        <nav class="bottom-nav">
+            <button class="nav-btn" onclick="voltarHome()">
+                🏠
+                <span>Início</span>
+            </button>
+            <button class="nav-btn active">
+                💪
+                <span>Treino</span>
+            </button>
+            <button class="nav-btn" onclick="abrirVideos()">
+                🎬
+                <span>Vídeos</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // BANCO DE VÍDEOS DO YOUTUBE
+        const VIDEOS_YOUTUBE = {
+            "Supino Reto": "https://www.youtube.com/embed/VfBpOuqqwO0",
+            "Flexão de Braço": "https://www.youtube.com/embed/0pkjOk0EiAk",
+            "Crucifixo": "https://www.youtube.com/embed/ytGaGIn3SjE",
+            "Remada Curvada": "https://www.youtube.com/embed/pYcpYhKHku4",
+            "Puxada Alta": "https://www.youtube.com/embed/1o8qCGoXhRo",
+            "Barra Fixa": "https://www.youtube.com/embed/QAODAFT01Qo",
+            "Agachamento Livre": "https://www.youtube.com/embed/bEv6CCg2BC8",
+            "Leg Press": "https://www.youtube.com/embed/IZDj6rqexRs",
+            "Cadeira Extensora": "https://www.youtube.com/embed/-a2_iBwOMoc",
+            "Rosca Direta": "https://www.youtube.com/embed/vnCRAVDqGz4",
+            "Tríceps Corda": "https://www.youtube.com/embed/giyqkM6Zrw0",
+            "Rosca Martelo": "https://www.youtube.com/embed/FV5kkao9Y7I",
+            "Desenvolvimento Militar": "https://www.youtube.com/embed/l3ZkJOgJgJ8",
+            "Elevação Lateral": "https://www.youtube.com/embed/WJmZk2lG1zA",
+            "Remada Alta": "https://www.youtube.com/embed/3R14MnZbcpA",
+            "Abdominal Crunch": "https://www.youtube.com/embed/Xyd_fa5zoEU",
+            "Prancha Abdominal": "https://www.youtube.com/embed/BQu26ABuVS0",
+            "Elevação de Pernas": "https://www.youtube.com/embed/JM3y_gqW8Ug"
+        };
+        
+        // VARIÁVEIS DO CRONÔMETRO
+        let cronometroInterval;
+        let segundosTotais = 0;
+        let cronometroAtivo = false;
+        
+        // FUNÇÃO PRINCIPAL DE CARREGAMENTO
+        function carregarTreino() {
+            console.log("Carregando treino detalhado...");
+            
+            // ATUALIZAR DATA
+            document.getElementById('dataAtual').textContent = 
+                new Date().toLocaleDateString('pt-BR', { 
+                    weekday: 'long', 
+                    day: 'numeric', 
+                    month: 'long' 
+                });
+            
+            // CARREGAR TREINO DO LOCALSTORAGE
+            const treinoStr = localStorage.getItem('treinoAtual');
+            
+            if (!treinoStr || treinoStr === 'null' || treinoStr === 'undefined') {
+                document.getElementById('semExercicios').style.display = 'block';
+                document.getElementById('listaExercicios').style.display = 'none';
+                return;
+            }
+            
+            let treino;
+            try {
+                treino = JSON.parse(treinoStr);
+            } catch (e) {
+                console.error("Erro ao parsear treino:", e);
+                document.getElementById('semExercicios').style.display = 'block';
+                document.getElementById('listaExercicios').style.display = 'none';
+                return;
+            }
+            
+            if (!treino || !treino.exercicios) {
+                document.getElementById('semExercicios').style.display = 'block';
+                document.getElementById('listaExercicios').style.display = 'none';
+                return;
+            }
+            
+            // PREENCHER INFORMAÇÕES DO CABEÇALHO
+            document.getElementById('treinoTitulo').textContent = 
+                `TREINO: ${treino.grupoMuscular1} & ${treino.grupoMuscular2}`;
+            
+            document.getElementById('infoGrupos').innerHTML = 
+                `${treino.emoji1 || '💪'} ${treino.grupoMuscular1} & ${treino.emoji2 || '💪'} ${treino.grupoMuscular2}`;
+            
+            document.getElementById('infoNivel').textContent = treino.nivel || "Iniciante";
+            document.getElementById('infoDuracao').textContent = treino.duracao || "45-60 min";
+            document.getElementById('infoData').textContent = treino.data || "Hoje";
+            
+            // VERIFICAR SE É AVANÇADO
+            if (treino.avancado) {
+                document.getElementById('treinoBadge').textContent = "🔥 AVANÇADO";
+                document.getElementById('treinoBadge').style.background = "rgba(255, 87, 34, 0.2)";
+                document.getElementById('treinoBadge').style.color = "#ff5722";
+            }
+            
+            // PREENCHER LISTA DE EXERCÍCIOS
+            const listaContainer = document.getElementById('listaExercicios');
+            listaContainer.innerHTML = '';
+            
+            treino.exercicios.forEach((exercicio, index) => {
+                const videoUrl = VIDEOS_YOUTUBE[exercicio.nome] || 
+                                "https://www.youtube.com/embed/Xyd_fa5zoEU";
+                
+                const exercicioHTML = `
+                    <div class="exercicio-item">
+                        <div class="exercicio-header">
+                            <div>
+                                <span class="exercicio-emoji">${exercicio.emoji || '🏋️'}</span>
+                                <span class="exercicio-nome">${exercicio.nome}</span>
+                            </div>
+                            <div style="color: #a0a0c0; font-size: 0.9em;">
+                                ${index + 1}/${treino.exercicios.length}
+                            </div>
+                        </div>
+                        
+                        <div class="exercicio-detalhes">
+                            <div class="detalhe-item">
+                                <div class="detalhe-label">SÉRIES</div>
+                                <div class="detalhe-value">${exercicio.series}</div>
+                            </div>
+                            <div class="detalhe-item">
+                                <div class="detalhe-label">REPETIÇÕES</div>
+                                <div class="detalhe-value">${exercicio.repeticoes}</div>
+                            </div>
+                            <div class="detalhe-item">
+                                <div class="detalhe-label">DESCANSO</div>
+                                <div class="detalhe-value">${exercicio.descanso || '60s'}</div>
+                            </div>
+                            <div class="detalhe-item">
+                                <div class="detalhe-label">NÍVEL</div>
+                                <div class="detalhe-value">${treino.nivel}</div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-video" onclick="abrirVideo('${exercicio.nome}', '${videoUrl}')">
+                            ▶ Assistir Tutorial no YouTube
+                        </button>
+                    </div>
+                `;
+                
+                listaContainer.innerHTML += exercicioHTML;
+            });
+            
+            document.getElementById('semExercicios').style.display = 'none';
+            document.getElementById('listaExercicios').style.display = 'block';
+            
+            // ATUALIZAR AVATAR
+            const nome = localStorage.getItem('usuarioNome') || 'A';
+            const avatar = document.getElementById('userAvatar');
+            if (avatar && nome.length > 0) {
+                avatar.textContent = nome.charAt(0).toUpperCase();
+            }
+        }
+        
+        // FUNÇÕES DE VÍDEO
+        function abrirVideo(exercicioNome, videoUrl) {
+            localStorage.setItem('videoAtual', videoUrl);
+            localStorage.setItem('exercicioAtual', exercicioNome);
+            window.open('videos.html', '_blank');
+        }
+        
+        // FUNÇÕES DE NAVEGAÇÃO
+        function voltarHome() {
+            window.location.href = 'home.html';
+        }
+        
+        function abrirVideos() {
+            window.location.href = 'videos.html';
+        }
+        
+        // FUNÇÕES DO TREINO
+        function gerarNovoTreino() {
+            if (confirm("Gerar um novo treino? Você será redirecionado para a página inicial.")) {
+                window.location.href = 'home.html';
+            }
+        }
+        
+        function imprimirTreino() {
+            window.print();
+        }
+        
+        function marcarConcluido() {
+            if (confirm("Marcar este treino como concluído?")) {
+                // Incrementar contador de exercícios
+                const treino = JSON.parse(localStorage.getItem('treinoAtual') || '{}');
+                const qtdExercicios = treino.exercicios ? treino.exercicios.length : 0;
+                
+                let exerciciosFeitos = parseInt(localStorage.getItem('exerciciosFeitos') || '0');
+                localStorage.setItem('exerciciosFeitos', exerciciosFeitos + qtdExercicios);
+                
+                alert(`✅ Treino marcado como concluído! ${qtdExercicios} exercícios adicionados ao seu progresso.`);
+            }
+        }
+        
+        // FUNÇÕES DO CRONÔMETRO
+        function iniciarCronometro() {
+            document.getElementById('cronometroContainer').style.display = 'block';
+            
+            if (!cronometroAtivo) {
+                cronometroAtivo = true;
+                cronometroInterval = setInterval(() => {
+                    segundosTotais++;
+                    const minutos = Math.floor(segundosTotais / 60);
+                    const segundos = segundosTotais % 60;
+                    document.getElementById('cronometroDisplay').textContent = 
+                        `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+                }, 1000);
+                
+                alert("⏱️ Cronômetro iniciado! Boa sorte no treino! 💪");
+            }
+        }
+        
+        function pausarCronometro() {
+            if (cronometroAtivo) {
+                cronometroAtivo = false;
+                clearInterval(cronometroInterval);
+            }
+        }
+        
+        function continuarCronometro() {
+            if (!cronometroAtivo) {
+                iniciarCronometro();
+            }
+        }
+        
+        function pararCronometro() {
+            cronometroAtivo = false;
+            clearInterval(cronometroInterval);
+            const tempoFinal = document.getElementById('cronometroDisplay').textContent;
+            alert(`⏱️ Cronômetro parado! Tempo total: ${tempoFinal}`);
+            segundosTotais = 0;
+            document.getElementById('cronometroDisplay').textContent = "00:00";
+            document.getElementById('cronometroContainer').style.display = 'none';
+        }
+        
+        // INICIALIZAÇÃO
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarTreino();
+            
+            // Configurar atalhos de teclado
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    voltarHome();
+                }
+                if (e.key === ' ' && e.ctrlKey) { // Ctrl + Espaço
+                    if (cronometroAtivo) {
+                        pausarCronometro();
+                    } else {
+                        continuarCronometro();
+                    }
+                }
+            });
+        });
+        
+        // EXPORTAR FUNÇÕES GLOBAIS
+        window.voltarHome = voltarHome;
+        window.abrirVideos = abrirVideos;
+        window.gerarNovoTreino = gerarNovoTreino;
+        window.imprimirTreino = imprimirTreino;
+        window.marcarConcluido = marcarConcluido;
+        window.iniciarCronometro = iniciarCronometro;
+        window.pausarCronometro = pausarCronometro;
+        window.continuarCronometro = continuarCronometro;
+        window.pararCronometro = pararCronometro;
+        window.abrirVideo = abrirVideo;
+    </script>
+</body>
+</html>

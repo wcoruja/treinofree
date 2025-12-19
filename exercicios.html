@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca - Academia Fit</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .biblioteca-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .categorias-filtro {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .categoria-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .categoria-btn.active {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+        
+        .categoria-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .exercicios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .exercicio-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            transition: transform 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .exercicio-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ff88;
+        }
+        
+        .exercicio-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .exercicio-emoji {
+            font-size: 2em;
+            min-width: 50px;
+            text-align: center;
+        }
+        
+        .exercicio-nome {
+            color: #00ff88;
+            font-size: 1.2em;
+            flex-grow: 1;
+        }
+        
+        .exercicio-categoria {
+            color: #a0a0c0;
+            font-size: 0.9em;
+        }
+        
+        .exercicio-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .info-label {
+            color: #a0a0c0;
+            font-size: 0.8em;
+            display: block;
+        }
+        
+        .info-value {
+            color: white;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .pesquisa-container {
+            margin-bottom: 30px;
+        }
+        
+        .pesquisa-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            color: white;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+        
+        .pesquisa-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .contador-exercicios {
+            text-align: center;
+            color: #a0a0c0;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+        
+        .sem-resultados {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px;
+            color: #a0a0c0;
+        }
+        
+        .sem-resultados h3 {
+            color: #ffaa00;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="user-info">
+                <div class="avatar" id="userAvatar">📚</div>
+                <div>
+                    <h1>Biblioteca de Exercícios</h1>
+                    <p class="data-info">Todos os exercícios disponíveis</p>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="voltarHome()">
+                ← Voltar
+            </button>
+        </header>
+
+        <main class="biblioteca-container">
+            <div class="pesquisa-container">
+                <input type="text" 
+                       class="pesquisa-input" 
+                       id="inputPesquisa"
+                       placeholder="🔍 Pesquisar exercício por nome, categoria ou músculo..."
+                       onkeyup="filtrarExercicios()">
+                
+                <div class="categorias-filtro" id="categoriasFiltro">
+                    <!-- Categorias serão carregadas aqui -->
+                </div>
+                
+                <div class="contador-exercicios" id="contadorExercicios">
+                    Carregando...
+                </div>
+            </div>
+
+            <div class="exercicios-grid" id="exerciciosGrid">
+                <!-- Exercícios serão carregados aqui -->
+            </div>
+        </main>
+        
+        <nav class="bottom-nav">
+            <button class="nav-btn" onclick="voltarHome()">
+                🏠
+                <span>Início</span>
+            </button>
+            <button class="nav-btn" onclick="voltarTreino()">
+                💪
+                <span>Treino</span>
+            </button>
+            <button class="nav-btn active">
+                📚
+                <span>Biblioteca</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // BANCO DE EXERCÍCIOS COMPLETO
+        const TODOS_EXERCICIOS = [
+            // PEITO
+            { 
+                nome: "Supino Reto", 
+                categoria: "Peito", 
+                emoji: "🏋️", 
+                series: "3-4", 
+                repeticoes: "8-12", 
+                descanso: "60-90s", 
+                nivel: "Todos",
+                video: "VfBpOuqqwO0",
+                musculos: ["Peitoral Maior", "Tríceps", "Deltóide Anterior"]
+            },
+            { 
+                nome: "Supino Inclinado", 
+                categoria: "Peito", 
+                emoji: "📈", 
+                series: "3", 
+                repeticoes: "10-12", 
+                descanso: "60s", 
+                nivel: "Todos",
+                video: "8wLj_1LdHx8",
+                musculos: ["Peitoral Superior", "Deltóide Anterior"]
+            },
+            { 
+                nome: "Crucifixo", 
+                categoria: "Peito", 
+                emoji: "✝️", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Todos",
+                video: "ytGaGIn3SjE",
+                musculos: ["Peitoral Maior", "Serrátil Anterior"]
+            },
+            { 
+                nome: "Flexão de Braço", 
+                categoria: "Peito", 
+                emoji: "👊", 
+                series: "3-4", 
+                repeticoes: "15-20", 
+                descanso: "45s", 
+                nivel: "Iniciante",
+                video: "0pkjOk0EiAk",
+                musculos: ["Peitoral", "Tríceps", "Deltóide"]
+            },
+            { 
+                nome: "Peck Deck", 
+                categoria: "Peito", 
+                emoji: "🔄", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Intermediário",
+                video: "fwprIMDvI1M",
+                musculos: ["Peitoral Maior"]
+            },
+            
+            // COSTAS
+            { 
+                nome: "Barra Fixa", 
+                categoria: "Costas", 
+                emoji: "⬆️", 
+                series: "3-4", 
+                repeticoes: "6-10", 
+                descanso: "90s", 
+                nivel: "Intermediário",
+                video: "QAODAFT01Qo",
+                musculos: ["Latíssimo do Dorso", "Bíceps", "Trapézio"]
+            },
+            { 
+                nome: "Remada Curvada", 
+                categoria: "Costas", 
+                emoji: "🚣", 
+                series: "3-4", 
+                repeticoes: "8-12", 
+                descanso: "60s", 
+                nivel: "Todos",
+                video: "pYcpYhKHku4",
+                musculos: ["Latíssimo do Dorso", "Trapézio Médio", "Romboides"]
+            },
+            { 
+                nome: "Puxada Alta", 
+                categoria: "Costas", 
+                emoji: "👇", 
+                series: "3", 
+                repeticoes: "10-12", 
+                descanso: "60s", 
+                nivel: "Todos",
+                video: "1o8qCGoXhRo",
+                musculos: ["Latíssimo do Dorso", "Bíceps", "Deltóide Posterior"]
+            },
+            { 
+                nome: "Remada Cavalinho", 
+                categoria: "Costas", 
+                emoji: "🐴", 
+                series: "3", 
+                repeticoes: "10-15", 
+                descanso: "45s", 
+                nivel: "Iniciante",
+                video: "9EFNmGaHlWc",
+                musculos: ["Trapézio", "Romboides", "Deltóide Posterior"]
+            },
+            { 
+                nome: "Pulldown", 
+                categoria: "Costas", 
+                emoji: "🔽", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Iniciante",
+                video: "6r7KBkSfkWQ",
+                musculos: ["Latíssimo do Dorso", "Bíceps"]
+            },
+            
+            // PERNAS
+            { 
+                nome: "Agachamento Livre", 
+                categoria: "Pernas", 
+                emoji: "🦵", 
+                series: "4", 
+                repeticoes: "8-12", 
+                descanso: "90s", 
+                nivel: "Todos",
+                video: "bEv6CCg2BC8",
+                musculos: ["Quadríceps", "Glúteos", "Isquiotibiais"]
+            },
+            { 
+                nome: "Leg Press", 
+                categoria: "Pernas", 
+                emoji: "🏋️‍♂️", 
+                series: "3-4", 
+                repeticoes: "10-15", 
+                descanso: "60s", 
+                nivel: "Todos",
+                video: "IZDj6rqexRs",
+                musculos: ["Quadríceps", "Glúteos"]
+            },
+            { 
+                nome: "Cadeira Extensora", 
+                categoria: "Pernas", 
+                emoji: "🪑", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Todos",
+                video: "-a2_iBwOMoc",
+                musculos: ["Quadríceps"]
+            },
+            { 
+                nome: "Mesa Flexora", 
+                categoria: "Pernas", 
+                emoji: "📊", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Todos",
+                video: "2SHLbB2Y5ZE",
+                musculos: ["Isquiotibiais", "Glúteos"]
+            },
+            { 
+                nome: "Panturrilha Sentado", 
+                categoria: "Pernas", 
+                emoji: "👟", 
+                series: "4", 
+                repeticoes: "15-20", 
+                descanso: "30s", 
+                nivel: "Todos",
+                video: "AuG3vWxX1fs",
+                musculos: ["Gastrocnêmio", "Sóleo"]
+            },
+            
+            // BRAÇOS
+            { 
+                nome: "Rosca Direta", 
+                categoria: "Braços", 
+                emoji: "💪", 
+                series: "3-4", 
+                repeticoes: "10-12", 
+                descanso: "60s", 
+                nivel: "Todos",
+                video: "vnCRAVDqGz4",
+                musculos: ["Bíceps Braquial", "Braquial"]
+            },
+            { 
+                nome: "Tríceps Corda", 
+                categoria: "Braços", 
+                emoji: "🪢", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Todos",
+                video: "giyqkM6Zrw0",
+                musculos: ["Tríceps"]
+            },
+            { 
+                nome: "Rosca Martelo", 
+                categoria: "Braços", 
+                emoji: "🔨", 
+                series: "3", 
+                repeticoes: "10-12", 
+                descanso: "45s", 
+                nivel: "Intermediário",
+                video: "FV5kkao9Y7I",
+                musculos: ["Braquiorradial", "Bíceps"]
+            },
+            { 
+                nome: "Tríceps Francês", 
+                categoria: "Braços", 
+                emoji: "🇫🇷", 
+                series: "3", 
+                repeticoes: "10-12", 
+                descanso: "45s", 
+                nivel: "Intermediário",
+                video: "6YgrFh_cVik",
+                musculos: ["Tríceps (Cabeça Longa)"]
+            },
+            { 
+                nome: "Rosca Scott", 
+                categoria: "Braços", 
+                emoji: "📐", 
+                series: "3", 
+                repeticoes: "10-12", 
+                descanso: "45s", 
+                nivel: "Avançado",
+                video: "xNQRiKVU5z8",
+                musculos: ["Bíceps (Pico)"]
+            },
+            
+            // OMBROS
+            { 
+                nome: "Desenvolvimento Militar", 
+                categoria: "Ombros", 
+                emoji: "🎖️", 
+                series: "3-4", 
+                repeticoes: "8-12", 
+                descanso: "60s", 
+                nivel: "Todos",
+                video: "l3ZkJOgJgJ8",
+                musculos: ["Deltóide Anterior", "Tríceps", "Trapézio"]
+            },
+            { 
+                nome: "Elevação Lateral", 
+                categoria: "Ombros", 
+                emoji: "↔️", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Todos",
+                video: "WJmZk2lG1zA",
+                musculos: ["Deltóide Lateral"]
+            },
+            { 
+                nome: "Remada Alta", 
+                categoria: "Ombros", 
+                emoji: "⬆️", 
+                series: "3", 
+                repeticoes: "10-12", 
+                descanso: "45s", 
+                nivel: "Todos",
+                video: "3R14MnZbcpA",
+                musculos: ["Trapézio", "Deltóide Lateral"]
+            },
+            { 
+                nome: "Encolhimento Ombros", 
+                categoria: "Ombros", 
+                emoji: "🤷", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Intermediário",
+                video: "HC_x8tFTeYo",
+                musculos: ["Trapézio Superior"]
+            },
+            { 
+                nome: "Elevação Frontal", 
+                categoria: "Ombros", 
+                emoji: "⬆️", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "45s", 
+                nivel: "Todos",
+                video: "JI-7df1vjYw",
+                musculos: ["Deltóide Anterior"]
+            },
+            
+            // ABDÔMEN
+            { 
+                nome: "Abdominal Crunch", 
+                categoria: "Abdomen", 
+                emoji: "🎯", 
+                series: "3", 
+                repeticoes: "15-20", 
+                descanso: "30s", 
+                nivel: "Todos",
+                video: "Xyd_fa5zoEU",
+                musculos: ["Reto Abdominal"]
+            },
+            { 
+                nome: "Prancha Abdominal", 
+                categoria: "Abdomen", 
+                emoji: "🛡️", 
+                series: "3", 
+                repeticoes: "30-60s", 
+                descanso: "30s", 
+                nivel: "Todos",
+                video: "BQu26ABuVS0",
+                musculos: ["Transverso Abdominal", "Oblíquos", "Reto Abdominal"]
+            },
+            { 
+                nome: "Elevação de Pernas", 
+                categoria: "Abdomen", 
+                emoji: "🦵", 
+                series: "3", 
+                repeticoes: "12-15", 
+                descanso: "30s", 
+                nivel: "Intermediário",
+                video: "JM3y_gqW8Ug",
+                musculos: ["Iliopsoas", "Reto Abdominal Inferior"]
+            },
+            { 
+                nome: "Russian Twist", 
+                categoria: "Abdomen", 
+                emoji: "🇷🇺", 
+                series: "3", 
+                repeticoes: "20-25", 
+                descanso: "30s", 
+                nivel: "Intermediário",
+                video: "wkD8rjkodUI",
+                musculos: ["Oblíquos", "Transverso Abdominal"]
+            },
+            { 
+                nome: "Abdominal Bicicleta", 
+                categoria: "Abdomen", 
+                emoji: "🚴", 
+                series: "3", 
+                repeticoes: "15-20", 
+                descanso: "30s", 
+                nivel: "Todos",
+                video: "9FGilxCbdz8",
+                musculos: ["Reto Abdominal", "Oblíquos"]
+            }
+        ];
+        
+        // VARIÁVEIS GLOBAIS
+        let categoriaAtual = 'todos';
+        let termoPesquisa = '';
+        
+        // FUNÇÕES PRINCIPAIS
+        function inicializarBiblioteca() {
+            console.log("Inicializando biblioteca...");
+            
+            // ATUALIZAR AVATAR
+            const nome = localStorage.getItem('usuarioNome') || 'A';
+            const avatar = document.getElementById('userAvatar');
+            if (avatar && nome.length > 0) {
+                avatar.textContent = nome.charAt(0).toUpperCase();
+            }
+            
+            // CARREGAR CATEGORIAS
+            carregarCategorias();
+            
+            // CARREGAR EXERCÍCIOS
+            carregarExercicios();
+        }
+        
+        function carregarCategorias() {
+            const container = document.getElementById('categoriasFiltro');
+            container.innerHTML = '';
+            
+            // Todas as categorias únicas
+            const categorias = ['todos', 'Peito', 'Costas', 'Pernas', 'Braços', 'Ombros', 'Abdomen'];
+            
+            categorias.forEach(categoria => {
+                const emojis = {
+                    'todos': '📋',
+                    'Peito': '🏋️',
+                    'Costas': '💪',
+                    'Pernas': '🦵',
+                    'Braços': '💪',
+                    'Ombros': '👤',
+                    'Abdomen': '🎯'
+                };
+                
+                const btn = document.createElement('button');
+                btn.className = `categoria-btn ${categoria === 'todos' ? 'active' : ''}`;
+                btn.innerHTML = `${emojis[categoria]} ${categoria === 'todos' ? 'Todos' : categoria}`;
+                btn.onclick = () => filtrarPorCategoria(categoria);
+                
+                container.appendChild(btn);
+            });
+        }
+        
+        function carregarExercicios() {
+            const container = document.getElementById('exerciciosGrid');
+            container.innerHTML = '';
+            
+            // FILTRAR EXERCÍCIOS
+            let exerciciosFiltrados = TODOS_EXERCICIOS;
+            
+            // Filtrar por categoria
+            if (categoriaAtual !== 'todos') {
+                exerciciosFiltrados = exerciciosFiltrados.filter(ex => 
+                    ex.categoria === categoriaAtual
+                );
+            }
+            
+            // Filtrar por pesquisa
+            if (termoPesquisa) {
+                const termo = termoPesquisa.toLowerCase();
+                exerciciosFiltrados = exerciciosFiltrados.filter(ex => 
+                    ex.nome.toLowerCase().includes(termo) ||
+                    ex.categoria.toLowerCase().includes(termo) ||
+                    ex.nivel.toLowerCase().includes(termo) ||
+                    ex.musculos.some(m => m.toLowerCase().includes(termo))
+                );
+            }
+            
+            // Atualizar contador
+            document.getElementById('contadorExercicios').textContent = 
+                `${exerciciosFiltrados.length} exercícios encontrados`;
+            
+            // Se não houver resultados
+            if (exerciciosFiltrados.length === 0) {
+                container.innerHTML = `
+                    <div class="sem-resultados">
+                        <h3>😕 NENHUM EXERCÍCIO ENCONTRADO</h3>
+                        <p>Tente mudar a categoria ou pesquisar outro termo</p>
+                        <button class="btn-secondary" onclick="limparFiltros()" style="margin-top: 15px;">
+                            🔄 LIMPAR FILTROS
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Ordenar por nome
+            exerciciosFiltrados.sort((a, b) => a.nome.localeCompare(b.nome));
+            
+            // Adicionar exercícios ao grid
+            exerciciosFiltrados.forEach(exercicio => {
+                const card = document.createElement('div');
+                card.className = 'exercicio-card';
+                
+                card.innerHTML = `
+                    <div class="exercicio-header">
+                        <div class="exercicio-emoji">${exercicio.emoji}</div>
+                        <div>
+                            <div class="exercicio-nome">${exercicio.nome}</div>
+                            <div class="exercicio-categoria">${exercicio.categoria} • ${exercicio.nivel}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="exercicio-info">
+                        <div class="info-item">
+                            <span class="info-label">SÉRIES</span>
+                            <span class="info-value">${exercicio.series}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">REPETIÇÕES</span>
+                            <span class="info-value">${exercicio.repeticoes}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">DESCANSO</span>
+                            <span class="info-value">${exercicio.descanso}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">NÍVEL</span>
+                            <span class="info-value">${exercicio.nivel}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px; font-size: 0.9em; color: #a0a0c0;">
+                        <strong>Músculos:</strong> ${exercicio.musculos.slice(0, 3).join(', ')}
+                    </div>
+                    
+                    <button class="btn-secondary w-100" onclick="verVideoExercicio('${exercicio.nome}', '${exercicio.video}')">
+                        ▶ Ver Tutorial
+                    </button>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+        
+        // FUNÇÕES DE FILTRO
+        function filtrarPorCategoria(categoria) {
+            categoriaAtual = categoria;
+            
+            // Atualizar botões ativos
+            document.querySelectorAll('.categoria-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            carregarExercicios();
+        }
+        
+        function filtrarExercicios() {
+            termoPesquisa = document.getElementById('inputPesquisa').value;
+            carregarExercicios();
+        }
+        
+        function limparFiltros() {
+            categoriaAtual = 'todos';
+            termoPesquisa = '';
+            document.getElementById('inputPesquisa').value = '';
+            
+            // Atualizar botões ativos
+            document.querySelectorAll('.categoria-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.includes('Todos')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            carregarExercicios();
+        }
+        
+        // FUNÇÕES DE INTERAÇÃO
+        function verVideoExercicio(nome, videoId) {
+            const videoUrl = `https://www.youtube.com/embed/${videoId}`;
+            
+            // Salvar e abrir na página de vídeos
+            localStorage.setItem('videoAtual', videoUrl);
+            localStorage.setItem('exercicioAtual', nome);
+            
+            window.open('videos.html', '_blank');
+        }
+        
+        function voltarHome() {
+            window.location.href = 'home.html';
+        }
+        
+        function voltarTreino() {
+            window.location.href = 'treino-gerado.html';
+        }
+        
+        // INICIALIZAÇÃO
+        document.addEventListener('DOMContentLoaded', function() {
+            inicializarBiblioteca();
+        });
+    </script>
+</body>
+</html>

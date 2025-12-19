@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutoriais - Academia Fit</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .video-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .video-player-wrapper {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .video-title {
+            color: #00ff88;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .video-embed {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 15px;
+            background: #000;
+        }
+        
+        .video-embed iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .video-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .video-description {
+            color: #a0a0c0;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .video-tips {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid #00ff88;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .tips-title {
+            color: #00ff88;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .video-suggestions {
+            margin-top: 40px;
+        }
+        
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .suggestion-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .suggestion-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ff88;
+        }
+        
+        .suggestion-thumbnail {
+            height: 140px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            position: relative;
+        }
+        
+        .play-icon {
+            position: absolute;
+            background: rgba(255, 0, 0, 0.8);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .suggestion-content {
+            padding: 15px;
+        }
+        
+        .suggestion-name {
+            color: #00ff88;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .suggestion-category {
+            color: #a0a0c0;
+            font-size: 0.9em;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .no-video {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .no-video h3 {
+            color: #ffaa00;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="user-info">
+                <div class="avatar" id="userAvatar">🎬</div>
+                <div>
+                    <h1>Tutoriais de Exercícios</h1>
+                    <p class="data-info">Aprenda a executar corretamente</p>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="voltarParaTreino()">
+                ← Voltar
+            </button>
+        </header>
+
+        <main class="video-container">
+            <button class="back-btn" onclick="window.history.back()">
+                ← Voltar
+            </button>
+
+            <!-- PLAYER PRINCIPAL -->
+            <div id="videoPrincipal" class="video-player-wrapper">
+                <h2 class="video-title" id="videoTitulo">Selecione um exercício</h2>
+                
+                <div class="video-embed">
+                    <iframe id="youtubePlayer" 
+                            src=""
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                    </iframe>
+                </div>
+                
+                <div class="video-info">
+                    <div class="video-description" id="videoDescricao">
+                        Selecione um exercício para ver o tutorial.
+                    </div>
+                    
+                    <div class="video-tips">
+                        <div class="tips-title">💡 DICAS DE EXECUÇÃO:</div>
+                        <ul style="padding-left: 20px; color: #a0a0c0;">
+                            <li>Mantenha a postura correta</li>
+                            <li>Execute movimentos controlados</li>
+                            <li>Respeite o tempo de descanso</li>
+                            <li>Use cargas adequadas</li>
+                            <li>Respire corretamente</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUGESTÕES -->
+            <div class="video-suggestions">
+                <h2 style="color: #00ff88; margin-bottom: 20px;">
+                    🎯 TUTORIAIS RECOMENDADOS
+                </h2>
+                
+                <div class="suggestions-grid" id="sugestoesContainer">
+                    <!-- Sugestões serão carregadas aqui -->
+                </div>
+            </div>
+            
+            <!-- SEM VÍDEO -->
+            <div id="semVideo" class="no-video" style="display: none;">
+                <h3>🎬 NENHUM VÍDEO SELECIONADO</h3>
+                <p>Selecione um exercício na lista abaixo ou volte ao treino.</p>
+                <button class="btn-primary" onclick="voltarParaTreino()" style="margin-top: 20px;">
+                    📋 VOLTAR AO TREINO
+                </button>
+            </div>
+        </main>
+        
+        <nav class="bottom-nav">
+            <button class="nav-btn" onclick="window.location.href='home.html'">
+                🏠
+                <span>Início</span>
+            </button>
+            <button class="nav-btn" onclick="voltarParaTreino()">
+                💪
+                <span>Treino</span>
+            </button>
+            <button class="nav-btn active">
+                🎬
+                <span>Vídeos</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // BANCO DE VÍDEOS
+        const VIDEOS = [
+            {
+                nome: "Supino Reto",
+                id: "VfBpOuqqwO0",
+                descricao: "Exercício fundamental para desenvolvimento do peitoral. Deite-se no banco com os pés apoiados no chão.",
+                categoria: "Peito",
+                emoji: "🏋️",
+                cor: "#FF5722"
+            },
+            {
+                nome: "Agachamento Livre",
+                id: "bEv6CCg2BC8",
+                descricao: "Rei dos exercícios para pernas. Mantenha as costas retas e desça até 90 graus.",
+                categoria: "Pernas",
+                emoji: "🦵",
+                cor: "#4CAF50"
+            },
+            {
+                nome: "Remada Curvada",
+                id: "pYcpYhKHku4",
+                descricao: "Excelente para desenvolvimento das costas. Mantenha a coluna reta durante todo o movimento.",
+                categoria: "Costas",
+                emoji: "🚣",
+                cor: "#2196F3"
+            },
+            {
+                nome: "Rosca Direta",
+                id: "vnCRAVDqGz4",
+                descricao: "Clássico para bíceps. Mantenha os cotovelos fixos ao lado do corpo durante a execução.",
+                categoria: "Braços",
+                emoji: "💪",
+                cor: "#FF9800"
+            },
+            {
+                nome: "Desenvolvimento Militar",
+                id: "l3ZkJOgJgJ8",
+                descricao: "Desenvolve os ombros. Empurre o peso para cima com controle, sem travar os cotovelos.",
+                categoria: "Ombros",
+                emoji: "🎖️",
+                cor: "#9C27B0"
+            },
+            {
+                nome: "Prancha Abdominal",
+                id: "BQu26ABuVS0",
+                descricao: "Fortalece o core todo. Mantenha o corpo alinhado como uma tábua, sem deixar o quadril cair.",
+                categoria: "Abdômen",
+                emoji: "🛡️",
+                cor: "#00BCD4"
+            },
+            {
+                nome: "Leg Press",
+                id: "IZDj6rqexRs",
+                descricao: "Alternativa ao agachamento. Empurre a plataforma sem travar os joelhos no final do movimento.",
+                categoria: "Pernas",
+                emoji: "🏋️‍♂️",
+                cor: "#8BC34A"
+            },
+            {
+                nome: "Crucifixo",
+                id: "ytGaGIn3SjE",
+                descricao: "Isola o peitoral. Abra os braços como se fosse abraçar alguém, com os cotovelos levemente flexionados.",
+                categoria: "Peito",
+                emoji: "✝️",
+                cor: "#FF5252"
+            }
+        ];
+        
+        // FUNÇÕES PRINCIPAIS
+        function carregarVideo() {
+            const videoUrl = localStorage.getItem('videoAtual');
+            const exercicioNome = localStorage.getItem('exercicioAtual');
+            
+            if (!videoUrl || !exercicioNome) {
+                // Mostrar sugestões sem vídeo principal
+                document.getElementById('semVideo').style.display = 'block';
+                document.getElementById('videoPrincipal').style.display = 'none';
+                carregarSugestoes();
+                return;
+            }
+            
+            // Mostrar player principal
+            document.getElementById('semVideo').style.display = 'none';
+            document.getElementById('videoPrincipal').style.display = 'block';
+            
+            // Encontrar informações do vídeo
+            const videoInfo = VIDEOS.find(v => v.nome === exercicioNome) || VIDEOS[0];
+            
+            // Atualizar título
+            document.getElementById('videoTitulo').textContent = exercicioNome;
+            document.getElementById('videoDescricao').textContent = videoInfo.descricao;
+            
+            // Carregar vídeo do YouTube
+            const player = document.getElementById('youtubePlayer');
+            player.src = videoUrl + "?autoplay=1&rel=0&modestbranding=1";
+            
+            // Carregar sugestões
+            carregarSugestoes(exercicioNome);
+            
+            // Atualizar avatar
+            const nome = localStorage.getItem('usuarioNome') || 'A';
+            const avatar = document.getElementById('userAvatar');
+            if (avatar && nome.length > 0) {
+                avatar.textContent = nome.charAt(0).toUpperCase();
+            }
+        }
+        
+        function carregarSugestoes(exercicioAtual = null) {
+            const container = document.getElementById('sugestoesContainer');
+            container.innerHTML = '';
+            
+            // Filtrar para não mostrar o vídeo atual
+            const sugestoes = VIDEOS.filter(v => v.nome !== exercicioAtual);
+            
+            sugestoes.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'suggestion-card';
+                card.onclick = () => assistirVideo(video.nome, video.id);
+                
+                card.innerHTML = `
+                    <div class="suggestion-thumbnail" style="background: linear-gradient(45deg, ${video.cor}, ${video.cor}80)">
+                        <div class="play-icon">▶</div>
+                        <div style="font-size: 2em;">${video.emoji}</div>
+                    </div>
+                    <div class="suggestion-content">
+                        <div class="suggestion-name">${video.nome}</div>
+                        <div class="suggestion-category">${video.categoria}</div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+        
+        function assistirVideo(nome, videoId) {
+            const videoUrl = `https://www.youtube.com/embed/${videoId}`;
+            
+            // Salvar no localStorage
+            localStorage.setItem('videoAtual', videoUrl);
+            localStorage.setItem('exercicioAtual', nome);
+            
+            // Recarregar
+            carregarVideo();
+        }
+        
+        function voltarParaTreino() {
+            window.location.href = 'treino-gerado.html';
+        }
+        
+        // INICIALIZAÇÃO
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarVideo();
+            
+            // Tecla ESC volta para o treino
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    voltarParaTreino();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
